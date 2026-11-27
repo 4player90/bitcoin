@@ -8,6 +8,7 @@
 #include "crypto/aes.h"
 
 #include "crypto/common.h"
+#include "support/cleanse.h"
 
 #include <string.h>
 
@@ -1068,7 +1069,7 @@ AES128Encrypt::AES128Encrypt(const unsigned char key[16])
 
 AES128Encrypt::~AES128Encrypt()
 {
-    memset(rk, 0, sizeof(rk));
+    memory_cleanse(rk, sizeof(rk));
 }
 
 void AES128Encrypt::Encrypt(unsigned char ciphertext[16], const unsigned char plaintext[16]) const
@@ -1083,7 +1084,7 @@ AES128Decrypt::AES128Decrypt(const unsigned char key[16])
 
 AES128Decrypt::~AES128Decrypt()
 {
-    memset(rk, 0, sizeof(rk));
+    memory_cleanse(rk, sizeof(rk));
 }
 
 void AES128Decrypt::Decrypt(unsigned char plaintext[16], const unsigned char ciphertext[16]) const
@@ -1098,7 +1099,7 @@ AES256Encrypt::AES256Encrypt(const unsigned char key[32])
 
 AES256Encrypt::~AES256Encrypt()
 {
-    memset(rk, 0, sizeof(rk));
+    memory_cleanse(rk, sizeof(rk));
 }
 
 void AES256Encrypt::Encrypt(unsigned char ciphertext[16], const unsigned char plaintext[16]) const
@@ -1113,7 +1114,7 @@ AES256Decrypt::AES256Decrypt(const unsigned char key[32])
 
 AES256Decrypt::~AES256Decrypt()
 {
-    memset(rk, 0, sizeof(rk));
+    memory_cleanse(rk, sizeof(rk));
 }
 
 void AES256Decrypt::Decrypt(unsigned char plaintext[16], const unsigned char ciphertext[16]) const
