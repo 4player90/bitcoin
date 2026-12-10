@@ -8,12 +8,21 @@
 #include "crypto/aes.h"
 
 #include "crypto/common.h"
-#include "support/cleanse.h"
 
 #include <string.h>
 
 namespace
 {
+
+// Wipe key material in a way the compiler cannot optimize away. Calling memset
+// through a volatile function pointer stops dead-store elimination, and keeps
+// this file free of any dependency on OpenSSL or libbitcoin_util.
+void* (*volatile memset_volatile)(void*, int, size_t) = memset;
+
+void CleanseKey(void* ptr, size_t len)
+{
+    memset_volatile(ptr, 0, len);
+}
 
 const uint32_t Te0[256] = {
     0xc66363a5U, 0xf87c7c84U, 0xee777799U, 0xf67b7b8dU,
@@ -1069,7 +1078,7 @@ AES128Encrypt::AES128Encrypt(const unsigned char key[16])
 
 AES128Encrypt::~AES128Encrypt()
 {
-    memory_cleanse(rk, sizeof(rk));
+    CleanseKey(rk, sizeof(rk));
 }
 
 void AES128Encrypt::Encrypt(unsigned char ciphertext[16], const unsigned char plaintext[16]) const
@@ -1084,7 +1093,7 @@ AES128Decrypt::AES128Decrypt(const unsigned char key[16])
 
 AES128Decrypt::~AES128Decrypt()
 {
-    memory_cleanse(rk, sizeof(rk));
+    CleanseKey(rk, sizeof(rk));
 }
 
 void AES128Decrypt::Decrypt(unsigned char plaintext[16], const unsigned char ciphertext[16]) const
@@ -1099,7 +1108,7 @@ AES256Encrypt::AES256Encrypt(const unsigned char key[32])
 
 AES256Encrypt::~AES256Encrypt()
 {
-    memory_cleanse(rk, sizeof(rk));
+    CleanseKey(rk, sizeof(rk));
 }
 
 void AES256Encrypt::Encrypt(unsigned char ciphertext[16], const unsigned char plaintext[16]) const
@@ -1114,7 +1123,7 @@ AES256Decrypt::AES256Decrypt(const unsigned char key[32])
 
 AES256Decrypt::~AES256Decrypt()
 {
-    memory_cleanse(rk, sizeof(rk));
+    CleanseKey(rk, sizeof(rk));
 }
 
 void AES256Decrypt::Decrypt(unsigned char plaintext[16], const unsigned char ciphertext[16]) const
