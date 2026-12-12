@@ -11,14 +11,10 @@ import {
   hexToBigInt,
 } from 'viem'
 import { createBundlerClient } from 'viem/account-abstraction'
-import { arbitrumSepolia } from 'viem/chains'
 import { toEcdsaKernelSmartAccount } from 'permissionless/accounts'
 import { privateKeyToAccount } from 'viem/accounts'
 import { eip2612Permit, tokenAbi } from './permit-helpers'
-
-const ARBITRUM_SEPOLIA_USDC = '0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d'
-const ARBITRUM_SEPOLIA_PAYMASTER = '0x31BE08D380A21fc740883c0BC434FcFc88740b58'
-const ARBITRUM_SEPOLIA_BUNDLER = `https://public.pimlico.io/v2/${arbitrumSepolia.id}/rpc`
+import { CHAIN, USDC_ADDRESS, PAYMASTER_ADDRESS, BUNDLER_URL, RPC_URL } from './config'
 
 const MAX_GAS_USDC = 1000000n // 1 USDC
 
@@ -29,13 +25,13 @@ export async function transferUSDC(
 ) {
   // Create clients
   const client = createPublicClient({
-    chain: arbitrumSepolia,
-    transport: http(),
+    chain: CHAIN,
+    transport: http(RPC_URL),
   })
 
   const bundlerClient = createBundlerClient({
     client,
-    transport: http(ARBITRUM_SEPOLIA_BUNDLER),
+    transport: http(BUNDLER_URL),
   })
 
   // Create accounts
@@ -49,7 +45,7 @@ export async function transferUSDC(
   // Setup USDC contract
   const usdc = getContract({
     client,
-    address: ARBITRUM_SEPOLIA_USDC,
+    address: USDC_ADDRESS,
     abi: tokenAbi,
   })
 
@@ -64,9 +60,9 @@ export async function transferUSDC(
   // Construct and sign permit
   const permitData = await eip2612Permit({
     token: usdc,
-    chain: arbitrumSepolia,
+    chain: CHAIN,
     ownerAddress: account.address,
-    spenderAddress: ARBITRUM_SEPOLIA_PAYMASTER,
+    spenderAddress: PAYMASTER_ADDRESS,
     value: MAX_GAS_USDC,
   })
   const signData = { ...permitData, primaryType: 'Permit' as const }
@@ -85,7 +81,7 @@ export async function transferUSDC(
   ]
 
   // Specify the USDC Token Paymaster
-  const paymaster = ARBITRUM_SEPOLIA_PAYMASTER
+  const paymaster = PAYMASTER_ADDRESS
   const paymasterData = encodePacked(
     ['uint8', 'address', 'uint256', 'bytes'],
     [
